@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
 import 'camera_screen.dart';
 import 'quiz_screen.dart';
 import 'search_screen.dart';
-import 'statistic_screen.dart';
 import 'history_screen.dart';
 import 'profile_screen.dart';
 import 'category_detail_screen.dart';
@@ -18,7 +20,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  // Halaman untuk Bottom Navigation Bar
   late final List<Widget> _pages;
 
   @override
@@ -27,7 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _pages = [
       _buildHomeContent(),
       const SearchScreen(),
-      const StatisticScreen(),
+      const QuizScreen(),
       const HistoryScreen(),
       const ProfileScreen(),
     ];
@@ -49,29 +50,41 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: _onItemTapped,
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF137516),
-        unselectedItemColor: Colors.grey,
+        unselectedItemColor: const Color(0xFF137516),
         showUnselectedLabels: true,
         selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
-        unselectedLabelStyle: const TextStyle(fontSize: 11),
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
+        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.home, size: 28),
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.search),
+            icon: Image.asset(
+              'assets/images/icon_search.png',
+              height: 26,
+              width: 26,
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.search, size: 28),
+            ),
             label: 'Cari',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.bar_chart),
-            label: 'Statistik',
+            icon: Image.asset(
+              'assets/images/icon_kuis.png',
+              height: 26,
+              width: 26,
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.assignment_outlined, size: 28),
+            ),
+            label: 'Kuis',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.history),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.access_time_filled, size: 28),
             label: 'History',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.person, size: 28),
             label: 'Profil',
           ),
         ],
@@ -79,7 +92,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Tampilan Utama Tab Home
   Widget _buildHomeContent() {
     return SafeArea(
       child: SingleChildScrollView(
@@ -91,7 +103,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-             const Column(
+                const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -115,7 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 GestureDetector(
                   onTap: () {
                     setState(() {
-                      _selectedIndex = 4; // Pindah ke tab Profil
+                      _selectedIndex = 4;
                     });
                   },
                   child: const CircleAvatar(
@@ -126,13 +138,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
 
             // 2. Search Bar Ringkas
             GestureDetector(
               onTap: () {
                 setState(() {
-                  _selectedIndex = 1; // Pindah ke tab Cari
+                  _selectedIndex = 1;
                 });
               },
               child: Container(
@@ -142,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: const Color(0xFF4CAF50), width: 1.5),
                 ),
-               child: const Row(
+                child: const Row(
                   children: [
                     Icon(Icons.search, color: Color(0xFF4CAF50), size: 22),
                     SizedBox(width: 10),
@@ -152,60 +164,14 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(color: Colors.grey, fontSize: 13),
                       ),
                     ),
-                    Icon(Icons.qr_code_scanner, color: Color(0xFF4CAF50), size: 20),
+                    Icon(Icons.crop_free, color: Color(0xFF4CAF50), size: 22),
                   ],
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
 
-            // 3. Banner Peta Bank Sampah Terdekat
-            GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const MapScreen()),
-                );
-              },
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5E9),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFF81C784)),
-                ),
-              child: const Row(
-                  children: [
-                    Icon(Icons.location_on, color: Color(0xFF137516), size: 28),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Lokasi Bank Sampah',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF137516),
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Temukan TPS3R & bank sampah terdekat di sekitarmu',
-                            style: TextStyle(fontSize: 11, color: Colors.black54),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFF137516)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // 4. Banner Scanner Kamera Live
+            // 3. Banner Scanner Kamera Live
             GestureDetector(
               onTap: () {
                 Navigator.push(
@@ -214,26 +180,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 );
               },
               child: Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
                   color: const Color(0xFF4CAF50),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(12),
                       decoration: const BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.camera_alt,
-                        color: Color(0xFF4CAF50),
-                        size: 26,
+                        color: Color(0xFF137516),
+                        size: 32,
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 16),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,14 +207,14 @@ class _HomeScreenState extends State<HomeScreen> {
                           Text(
                             'Kenali dengan kamera',
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: 16,
                               fontWeight: FontWeight.bold,
                               color: Colors.white,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          SizedBox(height: 4),
                           Text(
-                            'Temukan cara mengelola barang dengan mudah',
+                            'Temukan cara mengelola barang ddengan mudah',
                             style: TextStyle(fontSize: 11, color: Colors.white70),
                           ),
                         ],
@@ -258,97 +224,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-
-            // 5. Banner Kuis PILAH.IN
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF59D),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF137516),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.help, color: Colors.white, size: 20),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Kuis PILAH.IN 🎯',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF137516),
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Uji keahlianmu memilah sampah!',
-                          style: TextStyle(fontSize: 11, color: Colors.black87),
-                        ),
-                      ],
-                    ),
-                  ),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF137516),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      elevation: 0,
-                    ),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const QuizScreen(),
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      'Mulai',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: 20),
 
-            // 6. Section Kategori Sampah
-            const Text(
-              'Kategori',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Grid Kategori (6 Kotak Hijau Muda)
+            // 4. Grid Kategori Sampah
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFA5D6A7),
-                borderRadius: BorderRadius.circular(20),
+                color: const Color(0xFF66BB6A),
+                borderRadius: BorderRadius.circular(24),
               ),
               child: GridView.count(
                 shrinkWrap: true,
@@ -356,128 +239,138 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisCount: 3,
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
-                childAspectRatio: 0.9,
+                childAspectRatio: 0.95,
                 children: [
                   _buildCategoryCard(
                     context,
                     title: 'Plastik',
                     iconPath: 'assets/images/asetpage_plastik.png',
                     description: 'Sampah berbahan plastik dengan jenis material dan tingkat daur ulang yang berbeda',
-                    definitionText: 'Sampah plastik adalah limbah yang berasal dari bahan sintetis berbasis minyak bumi. Plastik memiliki sifat yang kuat, ringan, tahan air, dan mudah dibentuk, namun membutuhkan waktu sangat lama untuk terurai secara alami.',
-                    managementSteps: [
-                      'Pastikan dalam keadaan bersih dan kering.',
-                      'Pisahkan berdasarkan jenis material jika diketahui, misalnya PET, PP, HDPE.',
-                      'Kumpulkan dan simpan di tempat yang sesuai.',
-                      'Setorkan ke bank sampah, pengepul, atau fasilitas daur ulang yang menerima plastik.'
-                    ],
-                    examples: ['Botol Plastik', 'Gelas Plastik', 'Kantong Plastik', 'Sedotan', 'Toples Plastik'],
+                    definitionText: 'Sampah plastik adalah limbah yang berasal dari bahan sintetis berbasis minyak bumi.',
+                    managementSteps: ['Bersihkan dan keringkan.', 'Pisahkan sesuai jenis.', 'Setorkan ke bank sampah.'],
+                    examples: ['Botol Plastik', 'Gelas Plastik', 'Kantong Plastik'],
                   ),
                   _buildCategoryCard(
                     context,
                     title: 'Kertas',
                     iconPath: 'assets/images/asetpage_kertas.png',
-                    description: 'Sampah kertas merupakan limbah berbahan dasar serat selulosa dan dapat didaur ulang',
-                    definitionText: 'Sampah kertas adalah barang bekas berbahan kertas atau karton yang sudah tidak digunakan, seperti koran, kardus, dan kertas tulis.',
-                    managementSteps: [
-                      'Pastikan dalam keadaan bersih dan kering.',
-                      'Pisahkan kertas dari sampah organik dan bahan lainnya.',
-                      'Lipat kertas agar lebih mudah disimpan.',
-                      'Setorkan ke bank sampah atau fasilitas daur ulang.'
-                    ],
-                    examples: ['Kertas HVS', 'Koran Bekas', 'Kardus', 'Majalah Bekas', 'Karton'],
+                    description: 'Sampah kertas merupakan limbah berbahan dasar serat selulosa',
+                    definitionText: 'Sampah kertas adalah barang bekas berbahan kertas atau karton.',
+                    managementSteps: ['Pastikan kering.', 'Lipat dengan rapi.', 'Setor ke fasilitas daur ulang.'],
+                    examples: ['Koran', 'Kardus', 'Kertas HVS'],
                   ),
                   _buildCategoryCard(
                     context,
                     title: 'Organik',
                     iconPath: 'assets/images/asetpage_organik.png',
-                    description: 'Sampah organik merupakan limbah yang berasal dari makhluk hidup yang dapat terurai secara alami',
-                    definitionText: 'Sampah organik adalah sampah yang berasal dari bahan alami, baik dari tumbuhan maupun hewan. Sampah ini dapat diolah menjadi kompos.',
-                    managementSteps: [
-                      'Pisahkan sampah organik dari sampah lainnya.',
-                      'Tiriskan sisa makanan agar tidak terlalu basah.',
-                      'Kumpulkan sampah organik dalam wadah khusus.',
-                      'Olah menjadi kompos.'
-                    ],
-                    examples: ['Sisa Makanan', 'Kulit Buah', 'Daun Kering', 'Cangkang Telur', 'Ampas Kopi'],
+                    description: 'Sampah organik dapat terurai secara alami',
+                    definitionText: 'Sampah dari sisa makhluk hidup yang dapat dijadikan kompos.',
+                    managementSteps: ['Pisahkan dari sampah anorganik.', 'Olah menjadi kompos.'],
+                    examples: ['Sisa Makanan', 'Daun Kering', 'Kulit Buah'],
                   ),
                   _buildCategoryCard(
                     context,
                     title: 'Kimia',
                     iconPath: 'assets/images/asetpage_kimia.png',
-                    description: 'Sampah kimia merupakan sisa bahan yang mengandung zat kimia dan memerlukan penanganan khusus',
-                    definitionText: 'Sampah kimia adalah sisa bahan yang mengandung zat kimia tertentu yang dapat bersifat berbahaya bagi lingkungan.',
-                    managementSteps: [
-                      'Kenali jenis bahan dan baca label peringatan.',
-                      'Jangan mencampur bahan kimia yang berbeda.',
-                      'Simpan dalam wadah aslinya yang tertutup rapat.',
-                      'Serahkan kepada pengelola limbah B3.'
-                    ],
-                    examples: ['Sisa cat', 'Cairan pestisida', 'Pelarut kimia', 'Cairan pembersih', 'Baterai bekas'],
+                    description: 'Sampah kimia mengandung zat beracun',
+                    definitionText: 'Sisa bahan kimia berbahaya bagi lingkungan.',
+                    managementSteps: ['Jangan dicampur.', 'Simpan dalam wadah tertutup.'],
+                    examples: ['Cat', 'Pestisida', 'Pembersih'],
                   ),
                   _buildCategoryCard(
                     context,
                     title: 'Kaca',
                     iconPath: 'assets/images/asetpage_kaca.png',
-                    description: 'Sampah kaca merupakan limbah berbahan kaca yang perlu ditangani dengan aman',
-                    definitionText: 'Sampah kaca adalah barang berbahan kaca yang sudah tidak digunakan dan perlu ditangani dengan hati-hati agar tidak melukai.',
-                    managementSteps: [
-                      'Pisahkan sampah kaca dari jenis sampah lainnya.',
-                      'Pastikan botol kaca atau stoples sudah kosong.',
-                      'Bungkus pecahan kaca dengan bahan yang kuat.',
-                      'Setorkan ke tempat pendaur ulang kaca.'
-                    ],
-                    examples: ['Botol Kaca', 'Stoples Kaca', 'Gelas Kaca', 'Pecahan Kaca', 'Bohlam Lampu'],
+                    description: 'Sampah kaca dapat didaur ulang berulang kali',
+                    definitionText: 'Barang berbahan kaca bekas pakai.',
+                    managementSteps: ['Hati-hati pecah.', 'Bungkus jika ada pecahan.'],
+                    examples: ['Botol Kaca', 'Cermin', 'Bohlam'],
                   ),
                   _buildCategoryCard(
                     context,
                     title: 'Khusus',
-                    iconPath: 'assets/images/asetpage_logam.png',
-                    description: 'Sampah khusus/B3 yang memerlukan penanganan khusus agar tidak merusak lingkungan',
-                    definitionText: 'Sampah khusus mencakup limbah elektronika, bahan medis, serta limbah berbahaya yang mengandung zat beracun.',
-                    managementSteps: [
-                      'Pisahkan dari sampah biasa.',
-                      'Jangan dibongkar atau dirusak sendiri.',
-                      'Simpan di tempat kering dan tertutup.',
-                      'Serahkan ke drop box B3 atau bank sampah khusus.'
-                    ],
-                    examples: ['Lampu TL', 'Aki Bekas', 'Baterai HP', 'Termometer Air Raksa', 'Obat Kadaluarsa'],
+                    iconPath: 'assets/images/icon_sampahberbahaya.png',
+                    description: 'Limbah B3 memerlukan penanganan khusus',
+                    definitionText: 'Sampah elektronik dan B3.',
+                    managementSteps: ['Bawa ke drop box B3.'],
+                    examples: ['Baterai', 'Aki', 'Lampu TL'],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
 
-            // 7. Barang yang sering dicari
-            const Text(
-              'Barang yang sering dicari',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
+            // 5. Widget Peta Mini (Visual Peta Langsung)
+            GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const MapScreen()),
+                );
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: SizedBox(
+                  height: 220,
+                  width: double.infinity,
+                  child: Stack(
+                    children: [
+                      FlutterMap(
+                        options: const MapOptions(
+                          initialCenter: LatLng(-6.9380, 107.7400), // Cileunyi / Gerbang Tol Cileunyi
+                          initialZoom: 13.5,
+                          interactionOptions: InteractionOptions(flags: InteractiveFlag.none),
+                        ),
+                        children: [
+                          TileLayer(
+                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            userAgentPackageName: 'com.example.flutter_application_1',
+                          ),
+                          const MarkerLayer(
+                            markers: [
+                              Marker(
+                                point: LatLng(-6.9380, 107.7400),
+                                width: 40,
+                                height: 40,
+                                child: Icon(
+                                  Icons.location_on,
+                                  color: Colors.redAccent,
+                                  size: 36,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      Positioned(
+                        right: 12,
+                        bottom: 12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF137516),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Row(
+                            children: [
+                              Text(
+                                'Buka Peta Full',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(width: 4),
+                              Icon(Icons.arrow_forward_ios, color: Colors.white, size: 10),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-
-            Row(
-              children: [
-                _buildQuickFindCard(
-                  context,
-                  title: 'Plastik',
-                  iconPath: 'assets/images/icon_botolplastik.png',
-                ),
-                const SizedBox(width: 10),
-                _buildQuickFindCard(
-                  context,
-                  title: 'Kertas',
-                  iconPath: 'assets/images/icon_kardus.png',
-                ),
-                const SizedBox(width: 10),
-                _buildQuickFindCard(
-                  context,
-                  title: 'Organik',
-                  iconPath: 'assets/images/icon_daun.png',
-                ),
-              ],
             ),
             const SizedBox(height: 16),
           ],
@@ -486,7 +379,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Helper Widget Item Kartu Kategori Grid
   Widget _buildCategoryCard(
     BuildContext context, {
     required String title,
@@ -515,19 +407,19 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
               iconPath,
-              height: 42,
+              height: 40,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.recycling, size: 36, color: Color(0xFF137516)),
+                  const Icon(Icons.recycling, size: 34, color: Color(0xFF137516)),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               title,
               style: const TextStyle(
@@ -537,46 +429,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  // Helper Widget Item Barang yang Sering Dicari
-  Widget _buildQuickFindCard(BuildContext context, {required String title, required String iconPath}) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            _selectedIndex = 1; // Buka tab pencarian
-          });
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFF59D),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            children: [
-              Image.asset(
-                iconPath,
-                height: 36,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) =>
-                    const Icon(Icons.inventory_2_outlined, size: 32, color: Color(0xFF137516)),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF137516),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

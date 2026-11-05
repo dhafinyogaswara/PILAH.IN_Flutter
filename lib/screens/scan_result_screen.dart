@@ -106,19 +106,19 @@ class ScanResultScreen extends StatelessWidget {
                   color: const Color(0xFF4CAF50),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(
+                child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.recycling,
                       color: Colors.white,
                       size: 32,
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: const [
+                        children: [
                           Text(
                             'Bisa didaur ulang',
                             style: TextStyle(
@@ -129,7 +129,7 @@ class ScanResultScreen extends StatelessWidget {
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'Dapat diolah menjadi berbagai barang fungsional, produk bernilai ekonomis, atau didaur ulang melalui mesin khusus',
+                            'Dapat diolah menjadi berbagai barang fungsional, produk bernilai ekonomis, atau didaur ulang melalui mesin khusus.',
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.white70,

@@ -8,23 +8,23 @@ class MapScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Koordinat pusat peta (contoh: Bandung)
-    final LatLng centerPoint = LatLng(-6.9175, 107.6191);
+    const centerPoint = LatLng(-6.9175, 107.6191);
 
     // Daftar lokasi bank sampah
     final List<Map<String, dynamic>> bankSampahList = [
       {
         'name': 'Bank Sampah Induk Bandung',
-        'location': LatLng(-6.9185, 107.6195),
+        'location': const LatLng(-6.9185, 107.6195),
         'address': 'Jl. Sadang Serang No. 12',
       },
       {
         'name': 'Bank Sampah Bersih Mandiri',
-        'location': LatLng(-6.9210, 107.6250),
+        'location': const LatLng(-6.9210, 107.6250),
         'address': 'Jl. Riau No. 45',
       },
       {
         'name': 'TPS3R PILAH.IN Center',
-        'location': LatLng(-6.9140, 107.6120),
+        'location': const LatLng(-6.9140, 107.6120),
         'address': 'Jl. Merdeka No. 8',
       },
     ];
@@ -48,7 +48,7 @@ class MapScreen extends StatelessWidget {
         ),
       ),
       body: FlutterMap(
-        options: MapOptions(
+        options: const MapOptions(
           initialCenter: centerPoint,
           initialZoom: 13.5,
         ),
@@ -70,51 +70,60 @@ class MapScreen extends StatelessWidget {
                       shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
                       ),
-                      builder: (context) => Padding(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              spot['name'],
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF137516),
+                      builder: (context) {
+                        return Padding(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                spot['name'],
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF137516),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              spot['address'],
-                              style: const TextStyle(color: Colors.grey, fontSize: 14),
-                            ),
-                            const SizedBox(height: 16),
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF137516),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  const Icon(Icons.location_on, color: Colors.grey, size: 18),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      spot['address'],
+                                      style: const TextStyle(color: Colors.black87),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  icon: const Icon(Icons.directions, color: Colors.white),
+                                  label: const Text('Rute Lokasi', style: TextStyle(color: Colors.white)),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF137516),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
                                 ),
-                                icon: const Icon(Icons.navigation, color: Colors.white),
-                                label: const Text(
-                                  'Petunjuk Arah',
-                                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                ),
-                                onPressed: () => Navigator.pop(context),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
+                            ],
+                          ),
+                        );
+                      },
                     );
                   },
                   child: const Icon(
                     Icons.location_on,
-                    color: Color(0xFFD32F2F),
+                    color: Colors.redAccent,
                     size: 40,
                   ),
                 ),

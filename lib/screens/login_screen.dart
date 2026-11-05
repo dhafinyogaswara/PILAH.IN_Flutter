@@ -132,20 +132,20 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 24),
 
-              // 5. Pembatas "Atau masuk dengan"
-              Row(
-                children: const [
-                  Expanded(child: Divider(thickness: 1, color: Colors.grey)),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12),
-                    child: Text(
-                      'atau masuk dengan',
-                      style: TextStyle(color: Colors.grey, fontSize: 12),
-                    ),
-                  ),
-                  Expanded(child: Divider(thickness: 1, color: Colors.grey)),
-                ],
+             // 5. Pembatas "Atau masuk dengan"
+          const Row(
+            children: [
+              Expanded(child: Divider(thickness: 1, color: Colors.grey)),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  'atau masuk dengan',
+                  style: TextStyle(color: Colors.grey, fontSize: 12),
+                ),
               ),
+              Expanded(child: Divider(thickness: 1, color: Colors.grey)),
+            ],
+          ),
               const SizedBox(height: 20),
 
               // 6. Tombol Opsi Sosial (Google, Facebook, Apple)
