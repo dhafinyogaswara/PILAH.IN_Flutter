@@ -1,4 +1,6 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../services/api_service.dart';
 import 'home_screen.dart';
 import 'register_screen.dart';
 
@@ -12,6 +14,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -20,11 +23,58 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _navigateToHome() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => const HomeScreen()),
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
     );
+  }
+
+  Future<void> _handleLogin() async {
+    if (_isLoading) return;
+
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      _showMessage('Email dan kata sandi wajib diisi.');
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final res = await ApiService().login(
+        email: email,
+        password: password,
+      );
+
+      if (!mounted) return;
+
+      if (res['status'] == 'success') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+        );
+      } else {
+        _showMessage(res['message']?.toString() ?? 'Email atau kata sandi salah.');
+      }
+    } on DioException catch (e) {
+      String errorMsg = 'Gagal terhubung ke server.';
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        errorMsg = 'Koneksi ke server melebihi batas waktu.';
+      } else if (e.type == DioExceptionType.connectionError) {
+        errorMsg = 'Tidak dapat terhubung ke server. Cek Wi-Fi & IP server.';
+      }
+      _showMessage(errorMsg);
+    } catch (_) {
+      _showMessage('Terjadi kesalahan saat memproses login.');
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
   }
 
   @override
@@ -76,15 +126,23 @@ class _LoginScreenState extends State<LoginScreen> {
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                enabled: !_isLoading,
                 decoration: InputDecoration(
                   labelText: 'Email',
-                  prefixIcon: const Icon(Icons.email_outlined, color: Color(0xFF137516)),
+                  prefixIcon: const Icon(
+                    Icons.email_outlined,
+                    color: Color(0xFF137516),
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: Color(0xFF137516), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF137516),
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -94,15 +152,24 @@ class _LoginScreenState extends State<LoginScreen> {
               TextField(
                 controller: _passwordController,
                 obscureText: true,
+                textInputAction: TextInputAction.done,
+                enabled: !_isLoading,
+                onSubmitted: (_) => _handleLogin(),
                 decoration: InputDecoration(
                   labelText: 'Kata Sandi',
-                  prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF137516)),
+                  prefixIcon: const Icon(
+                    Icons.lock_outline,
+                    color: Color(0xFF137516),
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: Color(0xFF137516), width: 2),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF137516),
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -119,67 +186,29 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     elevation: 0,
                   ),
-                  onPressed: _navigateToHome,
-                  child: const Text(
-                    'Masuk dengan Email',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                    ),
-                  ),
+                  onPressed: _isLoading ? null : _handleLogin,
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Masuk dengan Email',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
                 ),
-              ),
-              const SizedBox(height: 24),
-
-             // 5. Pembatas "Atau masuk dengan"
-          const Row(
-            children: [
-              Expanded(child: Divider(thickness: 1, color: Colors.grey)),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  'atau masuk dengan',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-              ),
-              Expanded(child: Divider(thickness: 1, color: Colors.grey)),
-            ],
-          ),
-              const SizedBox(height: 20),
-
-              // 6. Tombol Opsi Sosial (Google, Facebook, Apple)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  // Tombol Google
-                  _buildSocialButton(
-                    icon: Icons.g_mobiledata,
-                    iconColor: Colors.redAccent,
-                    label: 'Google',
-                    onTap: _navigateToHome,
-                  ),
-
-                  // Tombol Facebook
-                  _buildSocialButton(
-                    icon: Icons.facebook,
-                    iconColor: const Color(0xFF1877F2),
-                    label: 'Facebook',
-                    onTap: _navigateToHome,
-                  ),
-
-                  // Tombol Apple
-                  _buildSocialButton(
-                    icon: Icons.apple,
-                    iconColor: Colors.black,
-                    label: 'Apple',
-                    onTap: _navigateToHome,
-                  ),
-                ],
               ),
               const SizedBox(height: 32),
 
-              // 7. Navigasi ke Halaman Register
+              // 5. Navigasi ke Halaman Register
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -188,12 +217,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(color: Colors.black54, fontSize: 14),
                   ),
                   GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const RegisterScreen()),
-                      );
-                    },
+                    onTap: _isLoading
+                        ? null
+                        : () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const RegisterScreen(),
+                              ),
+                            );
+                          },
                     child: const Text(
                       'Daftar',
                       style: TextStyle(
@@ -207,42 +240,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  // Helper Widget untuk Tombol Login Sosial Media
-  Widget _buildSocialButton({
-    required IconData icon,
-    required Color iconColor,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade300),
-          borderRadius: BorderRadius.circular(16),
-          color: Colors.white,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: iconColor, size: 24),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 13,
-                color: Colors.black87,
-              ),
-            ),
-          ],
         ),
       ),
     );

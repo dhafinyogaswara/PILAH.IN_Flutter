@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'screens/onboarding_screen.dart'; // Import OnboardingScreen
+import 'services/push_notification_service.dart';
 
 List<CameraDescription> cameras = [];
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await PushNotificationService.instance.initPush();
+  } catch (e) {
+    debugPrint('Gagal menginisialisasi push notification: $e');
+  }
 
   try {
     cameras = await availableCameras();

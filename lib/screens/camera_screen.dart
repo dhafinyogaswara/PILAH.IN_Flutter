@@ -25,7 +25,7 @@ class _CameraScreenState extends State<CameraScreen> {
       if (cameras.isNotEmpty) {
         _controller = CameraController(
           cameras[0],
-          ResolutionPreset.medium,
+          ResolutionPreset.high,
           enableAudio: false,
         );
         await _controller!.initialize();
@@ -45,6 +45,40 @@ class _CameraScreenState extends State<CameraScreen> {
     super.dispose();
   }
 
+  Widget _buildCameraPreview() {
+    final controller = _controller;
+    if (!_isCameraInitialized ||
+        controller == null ||
+        !controller.value.isInitialized) {
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF137516)),
+      );
+    }
+
+    final mediaSize = MediaQuery.of(context).size;
+    final isPortrait =
+        MediaQuery.of(context).orientation == Orientation.portrait;
+    final previewAspectRatio = controller.value.aspectRatio;
+
+    // Di mode portrait, aspectRatio sensor kamera biasanya lebar (landscape),
+    // jadi perlu disesuaikan agar proporsinya tidak gepeng.
+    final double previewWidth =
+        isPortrait ? mediaSize.width : mediaSize.width * previewAspectRatio;
+    final double previewHeight =
+        isPortrait ? mediaSize.width * previewAspectRatio : mediaSize.height;
+
+    return ClipRect(
+      child: FittedBox(
+        fit: BoxFit.cover,
+        child: SizedBox(
+          width: previewWidth,
+          height: previewHeight,
+          child: CameraPreview(controller),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,11 +96,7 @@ class _CameraScreenState extends State<CameraScreen> {
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: _isCameraInitialized
-                      ? CameraPreview(_controller!)
-                      : const Center(
-                          child: CircularProgressIndicator(color: Color(0xFF137516)),
-                        ),
+                  child: _buildCameraPreview(),
                 ),
               ),
             ),
@@ -76,7 +106,11 @@ class _CameraScreenState extends State<CameraScreen> {
               top: 40,
               left: 36,
               child: IconButton(
-                icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 28),
+                icon: const Icon(
+                  Icons.arrow_back_ios,
+                  color: Colors.white,
+                  size: 28,
+                ),
                 onPressed: () => Navigator.pop(context),
               ),
             ),
@@ -88,7 +122,10 @@ class _CameraScreenState extends State<CameraScreen> {
               right: 0,
               child: Center(
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.black54,
                     borderRadius: BorderRadius.circular(16),
@@ -102,7 +139,7 @@ class _CameraScreenState extends State<CameraScreen> {
               ),
             ),
 
-            // Tombol Shutter (Ditambahkan GestureDetector & onTap)
+            // Tombol Shutter
             Positioned(
               bottom: 40,
               left: 0,
@@ -110,7 +147,6 @@ class _CameraScreenState extends State<CameraScreen> {
               child: Center(
                 child: GestureDetector(
                   onTap: () {
-                    // Navigasi ke tampilan hasil klasifikasi saat ditekan
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -124,13 +160,20 @@ class _CameraScreenState extends State<CameraScreen> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: Colors.white,
-                      border: Border.all(color: const Color(0xFF137516), width: 4),
+                      border: Border.all(
+                        color: const Color(0xFF137516),
+                        width: 4,
+                      ),
                     ),
                     child: const Center(
                       child: CircleAvatar(
                         radius: 26,
                         backgroundColor: Color(0xFF137516),
-                        child: Icon(Icons.camera_alt, color: Colors.white, size: 28),
+                        child: Icon(
+                          Icons.camera_alt,
+                          color: Colors.white,
+                          size: 28,
+                        ),
                       ),
                     ),
                   ),

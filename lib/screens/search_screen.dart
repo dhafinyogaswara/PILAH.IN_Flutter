@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/api_service.dart';
 import 'category_detail_screen.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -10,6 +11,7 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final ApiService _apiService = ApiService();
 
   // Data barang yang bisa dicari beserta detail kategorinya
   final List<Map<String, dynamic>> _allItems = [
@@ -18,75 +20,115 @@ class _SearchScreenState extends State<SearchScreen> {
       'category': 'Plastik',
       'searchIcon': 'assets/images/icon_botolplastik.png',
       'detailImage': 'assets/images/asetpage_plastik.png',
-      'description': 'Sampah berbahan plastik dengan jenis material dan tingkat daur ulang yang berbeda',
-      'definitionText': 'Sampah plastik adalah limbah yang berasal dari bahan sintetis berbasis minyak bumi. Plastik memiliki sifat yang kuat, ringan, tahan air, dan mudah dibentuk, namun membutuhkan waktu sangat lama untuk terurai secara alami.',
+      'description':
+          'Sampah berbahan plastik dengan jenis material dan tingkat daur ulang yang berbeda',
+      'definitionText':
+          'Sampah plastik adalah limbah yang berasal dari bahan sintetis berbasis minyak bumi. Plastik memiliki sifat yang kuat, ringan, tahan air, dan mudah dibentuk, namun membutuhkan waktu sangat lama untuk terurai secara alami.',
       'managementSteps': [
         'Pastikan dalam keadaan bersih dan kering.',
         'Pisahkan berdasarkan jenis material jika diketahui, misalnya PET, PP, HDPE.',
         'Kumpulkan dan simpan di tempat yang sesuai.',
-        'Setorkan ke bank sampah, pengepul, atau fasilitas daur ulang yang menerima plastik.'
+        'Setorkan ke bank sampah, pengepul, atau fasilitas daur ulang yang menerima plastik.',
       ],
-      'examples': ['Botol Plastik', 'Gelas Plastik', 'Kantong Plastik', 'Sedotan', 'Toples Plastik'],
+      'examples': [
+        'Botol Plastik',
+        'Gelas Plastik',
+        'Kantong Plastik',
+        'Sedotan',
+        'Toples Plastik',
+      ],
     },
     {
       'name': 'Botol Kaca',
       'category': 'Kaca',
       'searchIcon': 'assets/images/icon_botolkaca.png',
       'detailImage': 'assets/images/asetpage_kaca.png',
-      'description': 'Sampah kaca merupakan limbah berbahan kaca yang perlu ditangani dengan aman',
-      'definitionText': 'Sampah kaca adalah barang berbahan kaca yang sudah tidak digunakan dan perlu ditangani dengan hati-hati agar tidak melukai.',
+      'description':
+          'Sampah kaca merupakan limbah berbahan kaca yang perlu ditangani dengan aman',
+      'definitionText':
+          'Sampah kaca adalah barang berbahan kaca yang sudah tidak digunakan dan perlu ditangani dengan hati-hati agar tidak melukai.',
       'managementSteps': [
         'Pisahkan sampah kaca dari jenis sampah lainnya.',
         'Pastikan botol kaca atau stoples sudah kosong.',
         'Bungkus pecahan kaca dengan bahan yang kuat.',
-        'Setorkan ke tempat pendaur ulang kaca.'
+        'Setorkan ke tempat pendaur ulang kaca.',
       ],
-      'examples': ['Botol Kaca', 'Stoples Kaca', 'Gelas Kaca', 'Pecahan Kaca', 'Bohlam Lampu'],
+      'examples': [
+        'Botol Kaca',
+        'Stoples Kaca',
+        'Gelas Kaca',
+        'Pecahan Kaca',
+        'Bohlam Lampu',
+      ],
     },
     {
       'name': 'Kardus Bekas',
       'category': 'Kertas',
       'searchIcon': 'assets/images/icon_kardus.png',
       'detailImage': 'assets/images/asetpage_kertas.png',
-      'description': 'Sampah kertas merupakan limbah berbahan dasar serat selulosa dan dapat didaur ulang',
-      'definitionText': 'Sampah kertas adalah barang bekas berbahan kertas atau karton yang sudah tidak digunakan, seperti koran, kardus, dan kertas tulis.',
+      'description':
+          'Sampah kertas merupakan limbah berbahan dasar serat selulosa dan dapat didaur ulang',
+      'definitionText':
+          'Sampah kertas adalah barang bekas berbahan kertas atau karton yang sudah tidak digunakan, seperti koran, kardus, dan kertas tulis.',
       'managementSteps': [
         'Pastikan dalam keadaan bersih dan kering.',
         'Pisahkan kertas dari sampah organik dan bahan lainnya.',
         'Lipat kertas agar lebih mudah disimpan.',
-        'Setorkan ke bank sampah atau fasilitas daur ulang.'
+        'Setorkan ke bank sampah atau fasilitas daur ulang.',
       ],
-      'examples': ['Kertas HVS', 'Koran Bekas', 'Kardus', 'Majalah Bekas', 'Karton'],
+      'examples': [
+        'Kertas HVS',
+        'Koran Bekas',
+        'Kardus',
+        'Majalah Bekas',
+        'Karton',
+      ],
     },
     {
       'name': 'Sisa Makanan',
       'category': 'Organik',
       'searchIcon': 'assets/images/icon_daun.png',
       'detailImage': 'assets/images/asetpage_organik.png',
-      'description': 'Sampah organik merupakan limbah yang berasal dari makhluk hidup yang dapat terurai secara alami',
-      'definitionText': 'Sampah organik adalah sampah yang berasal dari bahan alami, baik dari tumbuhan maupun hewan. Sampah ini dapat diolah menjadi kompos.',
+      'description':
+          'Sampah organik merupakan limbah yang berasal dari makhluk hidup yang dapat terurai secara alami',
+      'definitionText':
+          'Sampah organik adalah sampah yang berasal dari bahan alami, baik dari tumbuhan maupun hewan. Sampah ini dapat diolah menjadi kompos.',
       'managementSteps': [
         'Pisahkan sampah organik dari sampah lainnya.',
         'Tiriskan sisa makanan agar tidak terlalu basah.',
         'Kumpulkan sampah organik dalam wadah khusus.',
-        'Olah menjadi kompos.'
+        'Olah menjadi kompos.',
       ],
-      'examples': ['Sisa Makanan', 'Kulit Buah', 'Daun Kering', 'Cangkang Telur', 'Ampas Kopi'],
+      'examples': [
+        'Sisa Makanan',
+        'Kulit Buah',
+        'Daun Kering',
+        'Cangkang Telur',
+        'Ampas Kopi',
+      ],
     },
     {
       'name': 'Baterai Bekas',
       'category': 'Kimia / Khusus',
       'searchIcon': 'assets/images/icon_sampahberbahaya.png',
       'detailImage': 'assets/images/asetpage_kimia.png',
-      'description': 'Sampah kimia merupakan sisa bahan yang mengandung zat kimia dan memerlukan penanganan khusus',
-      'definitionText': 'Sampah kimia adalah sisa bahan yang mengandung zat kimia tertentu yang dapat bersifat berbahaya bagi lingkungan.',
+      'description':
+          'Sampah kimia merupakan sisa bahan yang mengandung zat kimia dan memerlukan penanganan khusus',
+      'definitionText':
+          'Sampah kimia adalah sisa bahan yang mengandung zat kimia tertentu yang dapat bersifat berbahaya bagi lingkungan.',
       'managementSteps': [
         'Kenali jenis bahan dan baca label peringatan.',
         'Jangan mencampur bahan kimia yang berbeda.',
         'Simpan dalam wadah aslinya yang tertutup rapat.',
-        'Serahkan kepada pengelola limbah B3.'
+        'Serahkan kepada pengelola limbah B3.',
       ],
-      'examples': ['Sisa cat', 'Cairan pestisida', 'Pelarut kimia', 'Cairan pembersih', 'Baterai bekas'],
+      'examples': [
+        'Sisa cat',
+        'Cairan pestisida',
+        'Pelarut kimia',
+        'Cairan pembersih',
+        'Baterai bekas',
+      ],
     },
   ];
 
@@ -108,6 +150,16 @@ class _SearchScreenState extends State<SearchScreen> {
         return name.contains(query) || category.contains(query);
       }).toList();
     });
+  }
+
+  Future<void> _recordHistory(String keyword) async {
+    final clean = keyword.trim();
+    if (clean.isEmpty) return;
+    try {
+      await _apiService.addHistory(clean);
+    } catch (_) {
+      // Abaikan error jaringan agar tidak mengganggu alur navigasi UI
+    }
   }
 
   @override
@@ -156,6 +208,8 @@ class _SearchScreenState extends State<SearchScreen> {
                     Expanded(
                       child: TextField(
                         controller: _searchController,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (value) => _recordHistory(value),
                         decoration: const InputDecoration(
                           hintText: 'Cari barang (misal: botol, kardus)...',
                           hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
@@ -233,6 +287,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                 color: Colors.grey,
                               ),
                               onTap: () {
+                                _recordHistory(item['name'].toString());
                                 // Navigasi ke Detail Kategori dengan data lengkap
                                 Navigator.push(
                                   context,
